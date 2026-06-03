@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <!--
+    Uber Driver Telematics API — Interview Presentation
+    Alejandro Mota — Partner Solution Engineer
+
+    Navigation:
+    → or Space: next slide
+    ← : previous slide
+    F: fullscreen
+    O: overview mode
+    S: speaker notes
+
+    Export to PDF:
+    Add ?print-pdf to URL, then Cmd+P → Save as PDF
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uber Driver Telematics API — Interview Presentation</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/print/pdf.css" media="print">
+
+  <style>
+    /* ── Design tokens ── */
+    :root,
+    [data-theme="dark"] {
+      --uber-black: #000000;
+      --uber-white: #FFFFFF;
+      --uber-gray-900: #0a0a0a;
+      --uber-gray-800: #111111;
+      --uber-gray-700: #1a1a1a;
+      --uber-gray-600: #333333;
+      --uber-gray-400: #666666;
+      --uber-gray-200: #9CA3AF;
+      --uber-gray-100: #E5E7EB;
+      --uber-green: #10B981;
+      --uber-amber: #F59E0B;
+      --uber-red: #EF4444;
+      --uber-blue: #3B82F6;
+
+      --bg-body: var(--uber-gray-900);
+      --bg-slide: var(--uber-gray-900);
+      --text-heading: var(--uber-white);
+      --text-body: var(--uber-gray-200);
+      --text-accent: var(--uber-white);
+      --text-muted: var(--uber-gray-400);
+      --card-bg: var(--uber-gray-800);
+      --card-border: #222222;
+      --code-bg: var(--uber-gray-700);
+      --code-text: var(--uber-green);
+      --progress-color: var(--uber-white);
+      --slide-number-color: var(--uber-gray-400);
+      --divider-color: var(--uber-white);
+      --table-header-bg: var(--uber-gray-800);
+      --table-row-alt: rgba(255,255,255,0.03);
+      --insight-border: var(--uber-green);
+      --highlight-border: var(--uber-white);
+      --arrow-color: var(--uber-white);
+      --hint-color: var(--uber-gray-400);
+      --btn-bg: var(--uber-gray-800);
+      --btn-border: #333333;
+      --btn-text: var(--uber-white);
+      --box-red-bg: rgba(239,68,68,0.12);
+      --box-green-bg: rgba(16,185,129,0.12);
+      --box-amber-bg: rgba(245,158,11,0.12);
+      --box-gray-bg: rgba(156,163,175,0.1);
+      --timeline-line: var(--uber-gray-600);
+      --platform-line: var(--uber-gray-600);
+      --reveal-bg: var(--uber-gray-900);
+    }
+
+    [data-theme="bright"] .reveal .progress span {
+      background: var(--progress-color);
+    }
+
+    [data-theme="bright"] .reveal .controls button {
+      color: var(--text-muted);
+    }
+
+    [data-theme="bright"] {
+      --bg-body: #F3F4F6;
+      --bg-slide: #FFFFFF;
+      --text-heading: #111827;
+      --text-body: #4B5563;
+      --text-accent: #111827;
+      --text-muted: #6B7280;
+      --card-bg: #FFFFFF;
+      --card-border: #D1D5DB;
+      --code-bg: #F3F4F6;
+      --code-text: #059669;
+      --progress-color: #111827;
+      --slide-number-color: #6B7280;
+      --divider-color: #111827;
+      --table-header-bg: #F9FAFB;
+      --table-row-alt: #F9FAFB;
+      --insight-border: #059669;
+      --highlight-border: #111827;
+      --arrow-color: #374151;
+      --hint-color: #6B7280;
+      --btn-bg: #FFFFFF;
+      --btn-border: #D1D5DB;
+      --btn-text: #111827;
+      --box-red-bg: #FEE2E2;
+      --box-green-bg: #D1FAE5;
+      --box-amber-bg: #FEF3C7;
+      --box-gray-bg: #F3F4F6;
+      --timeline-line: #D1D5DB;
+      --platform-line: #D1D5DB;
+      --reveal-bg: #FFFFFF;
+    }
+
+    /* ── Base overrides ── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background: var(--bg-body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background 0.3s ease;
+    }
+
+    .reveal {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-body);
+    }
+
+    .reveal .slides {
+      background: var(--bg-slide);
+      text-align: left;
+    }
+
+    .reveal .slides section {
+      background: var(--bg-slide);
+      transition: background 0.3s ease;
+    }
+
+    .reveal .slide-background {
+      background: var(--bg-slide) !important;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: var(--text-heading);
+      text-transform: none;
+      letter-spacing: -0.02em;
+      transition: color 0.3s ease;
+    }
+
+    .reveal p, .reveal li {
+      color: var(--text-body);
+      font-weight: 400;
+      line-height: 1.5;
+      transition: color 0.3s ease;
+    }
+
+    .reveal .progress { color: var(--progress-color); height: 3px; }
+    .reveal .slide-number {
+      color: var(--slide-number-color);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .reveal .controls { color: var(--text-muted); }
+
+    /* ── Utility classes ── */
+    .text-white { color: var(--text-accent) !important; }
+    .text-gray { color: var(--text-body) !important; }
+    .text-muted { color: var(--text-muted) !important; }
+    .text-green { color: var(--uber-green) !important; }
+    .text-red { color: var(--uber-red) !important; }
+    .text-amber { color: var(--uber-amber) !important; }
+    .text-blue { color: var(--uber-blue) !important; }
+    .text-center { text-align: center !important; }
+    .text-italic { font-style: italic; }
+    .text-small-caps {
+      font-size: 0.75em;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .fs-18 { font-size: 18px !important; }
+    .fs-20 { font-size: 20px !important; }
+    .fs-32 { font-size: 32px !important; }
+    .fs-36 { font-size: 36px !important; }
+    .fw-700 { font-weight: 700 !important; }
+    .mb-0 { margin-bottom: 0 !important; }
+    .mb-8 { margin-bottom: 8px !important; }
+    .mb-16 { margin-bottom: 16px !important; }
+    .mb-24 { margin-bottom: 24px !important; }
+    .mb-32 { margin-bottom: 32px !important; }
+    .mt-16 { margin-top: 16px !important; }
+    .mt-24 { margin-top: 24px !important; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card-highlight {
+      border: 2px solid var(--highlight-border);
+    }
+
+    .card-blue-border { border-left: 3px solid var(--uber-blue); }
+    .card-green-border { border-left: 3px solid var(--uber-green); }
+    .card-amber-border { border-left: 3px solid var(--uber-amber); }
+    .card-white-border { border-left: 3px solid var(--highlight-border); }
+
+    .card-sm { padding: 12px 16px; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.65em;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-green { background: rgba(16,185,129,0.15); color: var(--uber-green); }
+    .badge-amber { background: rgba(245,158,11,0.15); color: var(--uber-amber); }
+    .badge-red { background: rgba(239,68,68,0.15); color: var(--uber-red); }
+    .badge-blue { background: rgba(59,130,246,0.15); color: var(--uber-blue); }
+    .badge-gray { background: rgba(156,163,175,0.15); color: var(--text-muted); }
+    .badge-white { background: rgba(255,255,255,0.1); color: var(--text-accent); border: 1px solid var(--card-border); }
+
+    [data-theme="bright"] .badge-green { background: #D1FAE5; color: #065F46; }
+    [data-theme="bright"] .badge-amber { background: #FEF3C7; color: #92400E; }
+    [data-theme="bright"] .badge-red { background: #FEE2E2; color: #991B1B; }
+    [data-theme="bright"] .badge-blue { background: #DBEAFE; color: #1E40AF; }
+    [data-theme="bright"] .badge-gray { background: #F3F4F6; color: #374151; }
+    [data-theme="bright"] .badge-white { background: #F9FAFB; color: #111827; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.55em;
+      color: var(--code-text);
+      text-align: left;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .code-block-light {
+      font-size: 0.5em;
+    }
+
+    /* ── Layout helpers ── */
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .cols-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      flex: 1;
+      min-width: 160px;
+      max-width: 220px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2em;
+      font-weight: 700;
+      color: var(--text-accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.75em;
+      color: var(--text-body);
+      margin-top: 4px;
+    }
+
+    .divider-line {
+      width: 80px;
+      height: 1px;
+      background: var(--divider-color);
+      margin: 32px auto;
+      transition: background 0.3s ease;
+    }
+
+    .hook-number {
+      font-size: 96px;
+      font-weight: 700;
+      color: var(--text-accent);
+      line-height: 1;
+      margin: 0;
+    }
+
+    .card-icon { font-size: 1.8em; margin-bottom: 8px; }
+
+    /* ── Flow diagram ── */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+    }
+
+    .flow-box {
+      flex: 0 1 220px;
+      text-align: center;
+    }
+
+    .flow-box-lg { flex: 0 1 260px; }
+
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--arrow-color);
+      font-size: 1.5em;
+      min-width: 60px;
+    }
+
+    .flow-arrow-label {
+      font-size: 0.45em;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .flow-box-title {
+      font-weight: 700;
+      font-size: 1.1em;
+      color: var(--text-accent);
+      letter-spacing: 0.05em;
+    }
+
+    .flow-box-detail {
+      font-size: 0.55em;
+      color: var(--text-body);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* ── Table ── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.55em;
+      margin: 16px 0;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--card-border);
+      text-align: center;
+      color: var(--text-body);
+      transition: border-color 0.3s ease;
+    }
+
+    .compare-table th {
+      background: var(--table-header-bg);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    .compare-table td:first-child {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-heading);
+    }
+
+    .compare-table .col-uber {
+      background: rgba(16,185,129,0.08);
+      border-top: 2px solid var(--uber-green);
+    }
+
+    [data-theme="bright"] .compare-table .col-uber {
+      background: #ECFDF5;
+    }
+
+    .insight-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--insight-border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-size: 0.65em;
+      color: var(--text-body);
+      text-align: left;
+    }
+
+    /* ── Step cards ── */
+    .step-number {
+      font-size: 1.4em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .step-card-title {
+      font-weight: 600;
+      color: var(--text-accent);
+      font-size: 0.85em;
+      margin-bottom: 8px;
+    }
+
+    .step-card-body {
+      font-size: 0.55em;
+      color: var(--text-body);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    /* ── Consent steps ── */
+    .consent-step {
+      font-size: 0.6em;
+      margin-bottom: 8px;
+    }
+
+    .status-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .alert-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.55em;
+      margin-bottom: 10px;
+    }
+
+    .alert-red { background: var(--box-red-bg); border-left: 3px solid var(--uber-red); }
+    .alert-green { background: var(--box-green-bg); border-left: 3px solid var(--uber-green); }
+    .alert-amber { background: var(--box-amber-bg); border-left: 3px solid var(--uber-amber); }
+    .alert-gray { background: var(--box-gray-bg); border-left: 3px solid var(--text-muted); }
+
+    .green-box {
+      background: var(--box-green-bg);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 8px;
+      padding: 14px 20px;
+      font-size: 0.65em;
+      color: var(--text-body);
+      text-align: center;
+    }
+
+    .amber-box {
+      background: var(--box-amber-bg);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.55em;
+      color: var(--text-body);
+    }
+
+    /* ── Endpoint cards ── */
+    .endpoint-card {
+      margin-bottom: 12px;
+    }
+
+    .endpoint-path {
+      font-family: 'SF Mono', monospace;
+      font-size: 0.7em;
+      color: var(--text-accent);
+      font-weight: 500;
+      margin: 6px 0;
+    }
+
+    .endpoint-desc {
+      font-size: 0.55em;
+      color: var(--text-body);
+      line-height: 1.4;
+    }
+
+    .stat-badges {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .stat-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.55em;
+      color: var(--text-body);
+    }
+
+    /* ── Webhook pills ── */
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .compare-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .compare-box {
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.5em;
+      line-height: 1.5;
+    }
+
+    .compare-box-red { background: var(--box-red-bg); color: var(--text-body); }
+    .compare-box-green { background: var(--box-green-bg); color: var(--text-body); }
+
+    /* ── Architecture ── */
+    .arch-stack {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .arch-box {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .arch-title {
+      font-weight: 700;
+      font-size: 0.8em;
+      color: var(--text-accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .arch-items {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.5em;
+      color: var(--text-body);
+    }
+
+    .arch-arrow {
+      text-align: center;
+      color: var(--arrow-color);
+      font-size: 0.55em;
+      margin: 6px 0;
+    }
+
+    .arch-notes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .arch-note {
+      font-size: 0.5em;
+      text-align: left;
+    }
+
+    .arch-note-title {
+      font-weight: 600;
+      color: var(--text-accent);
+      margin-bottom: 4px;
+    }
+
+    /* ── Business case ── */
+    .big-stat {
+      font-size: 2.2em;
+      font-weight: 700;
+      color: var(--text-accent);
+      line-height: 1.1;
+    }
+
+    .growth-stat {
+      font-size: 1.1em;
+      font-weight: 600;
+      color: var(--uber-green);
+      margin: 8px 0;
+    }
+
+    .divider-h {
+      height: 1px;
+      background: var(--card-border);
+      margin: 16px 0;
+    }
+
+    .small-stats {
+      font-size: 0.55em;
+      color: var(--text-body);
+      line-height: 1.6;
+    }
+
+    .pricing-table {
+      width: 100%;
+      font-size: 0.55em;
+      border-collapse: collapse;
+    }
+
+    .pricing-table th,
+    .pricing-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--card-border);
+      text-align: left;
+      color: var(--text-body);
+    }
+
+    .pricing-table th {
+      color: var(--text-heading);
+      background: var(--table-header-bg);
+    }
+
+    .calc-box {
+      border: 1px solid var(--uber-green);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.55em;
+      color: var(--text-body);
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .timeline-dots {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .timeline-dots li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 14px;
+      font-size: 0.55em;
+      line-height: 1.5;
+    }
+
+    .timeline-dots li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--uber-green);
+    }
+
+    /* ── Timeline horizontal ── */
+    .timeline-h {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .timeline-h::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 5%;
+      right: 5%;
+      height: 2px;
+      background: var(--timeline-line);
+      z-index: 0;
+    }
+
+    .timeline-phase {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--uber-green);
+      margin: 14px auto 12px;
+    }
+
+    .timeline-phase-title {
+      font-weight: 600;
+      font-size: 0.7em;
+      color: var(--text-accent);
+      margin-bottom: 6px;
+    }
+
+    .timeline-phase-body {
+      font-size: 0.5em;
+      color: var(--text-body);
+      line-height: 1.4;
+    }
+
+    .fit-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .fit-box-title {
+      font-weight: 600;
+      color: var(--text-accent);
+      font-size: 0.75em;
+      margin-bottom: 10px;
+    }
+
+    .fit-box ul {
+      font-size: 0.55em;
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    /* ── Platform diagram ── */
+    .platform-cols {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      position: relative;
+      margin: 24px 0;
+    }
+
+    .platform-cols::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 5%;
+      right: 5%;
+      height: 2px;
+      background: var(--platform-line);
+    }
+
+    .platform-col {
+      text-align: center;
+      padding-top: 16px;
+    }
+
+    .platform-card {
+      padding: 20px 12px;
+    }
+
+    .platform-name {
+      font-weight: 600;
+      color: var(--text-accent);
+      font-size: 0.85em;
+    }
+
+    .platform-desc {
+      font-size: 0.5em;
+      color: var(--text-body);
+      margin-top: 6px;
+    }
+
+    .pillar-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .pillar-title {
+      font-weight: 600;
+      color: var(--text-accent);
+      font-size: 0.7em;
+      margin-bottom: 8px;
+    }
+
+    .pillar-body {
+      font-size: 0.5em;
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+
+    .quote-box {
+      font-size: 0.6em;
+      font-style: italic;
+      color: var(--text-body);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ── Demo slide ── */
+    .check-list {
+      text-align: left;
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 0.75em;
+    }
+
+    .check-icon { font-size: 1.2em; flex-shrink: 0; }
+
+    .check-title { color: var(--text-accent); font-weight: 600; }
+    .check-desc { color: var(--text-body); font-size: 0.85em; margin-top: 2px; }
+
+    .demo-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+      font-size: 0.65em;
+    }
+
+    .demo-step { text-align: center; }
+    .demo-step-label { color: var(--text-muted); font-size: 0.85em; margin-top: 4px; }
+
+    .demo-arrow { color: var(--arrow-color); font-size: 1.2em; }
+
+    /* ── Summary ── */
+    .summary-cols .card-title {
+      font-size: 0.75em;
+      margin-bottom: 12px;
+    }
+
+    .summary-cols ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .summary-cols li {
+      font-size: 0.55em;
+      color: var(--text-accent);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .story-card {
+      max-width: 800px;
+      margin: 24px auto 0;
+      text-align: center;
+      font-size: 0.6em;
+      line-height: 1.7;
+      color: var(--text-body);
+    }
+
+    .questions-text {
+      font-size: 1.4em;
+      font-weight: 600;
+      color: var(--text-accent);
+      margin-top: 24px;
+    }
+
+    /* ── Numbered list ── */
+    .numbered-list {
+      list-style: none;
+      padding: 0;
+      counter-reset: item;
+    }
+
+    .numbered-list li {
+      counter-increment: item;
+      font-size: 0.65em;
+      color: var(--text-accent);
+      margin-bottom: 8px;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .numbered-list li::before {
+      content: counter(item) ".";
+      position: absolute;
+      left: 0;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .flow-steps {
+      font-size: 0.6em;
+      color: var(--text-accent);
+      line-height: 1.8;
+    }
+
+    /* ── Fixed UI elements ── */
+    .export-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .export-btn:hover {
+      border-color: var(--uber-green);
+      color: var(--uber-green);
+    }
+
+    .theme-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 140px;
+      z-index: 100;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--uber-blue);
+      color: var(--uber-blue);
+    }
+
+    .keyboard-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 20px;
+      z-index: 100;
+      font-size: 11px;
+      color: var(--hint-color);
+      font-family: 'Inter', sans-serif;
+      pointer-events: none;
+      transition: color 0.3s ease;
+    }
+
+    /* ── Hidden print-only slide ── */
+    .print-only-slide {
+      display: none !important;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .cols-3, .cols-4, .pillar-cards, .arch-notes, .timeline-h, .platform-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cols-2, .fit-boxes { grid-template-columns: 1fr; }
+      .hook-number { font-size: 64px; }
+      .theme-toggle { right: 20px; bottom: 60px; }
+    }
+
+    @media (max-width: 600px) {
+      .cols-3, .cols-4, .pillar-cards, .arch-notes, .timeline-h, .platform-cols, .compare-boxes {
+        grid-template-columns: 1fr;
+      }
+      .keyboard-hint { display: none; }
+      .export-btn, .theme-toggle { font-size: 11px; padding: 8px 12px; }
+    }
+
+    /* ── Print / PDF ── */
+    @media print {
+      .reveal .slides { background: white !important; }
+      .slide-background { background: white !important; }
+      body { background: white !important; }
+      h1, h2, h3 { color: black !important; }
+      p, li { color: #333 !important; }
+      .card { border: 1px solid #ccc !important; background: #f9f9f9 !important; }
+      .badge-green { background: #d1fae5 !important; color: #065f46 !important; }
+      .badge-red { background: #fee2e2 !important; color: #991b1b !important; }
+      .export-btn, .theme-toggle, .keyboard-hint { display: none !important; }
+      .print-only-slide { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="theme-toggle" id="themeToggle" title="Switch between dark and bright mode">
+    <span id="themeIcon">☀️</span>
+    <span id="themeLabel">Bright mode</span>
+  </button>
+
+  <button class="export-btn" id="exportBtn"
+    title="Opens print view — use browser Print → Save as PDF">
+    Export PDF
+  </button>
+
+  <div class="keyboard-hint">← → navigate &nbsp;|&nbsp; F fullscreen &nbsp;|&nbsp; O overview &nbsp;|&nbsp; S speaker notes</div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- SLIDE 1 — Opening Hook -->
+      <section>
+        <div class="text-center">
+          <p class="hook-number mb-0">150M</p>
+          <p class="fs-20 text-gray mb-0">monthly active Uber riders</p>
+          <div class="divider-line"></div>
+          <div class="stat-row mb-32">
+            <div class="card stat-card">
+              <div class="stat-number">5M+</div>
+              <div class="stat-label">active drivers USA</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-number">8-12hrs</div>
+              <div class="stat-label">avg driving per day</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-number text-red">0</div>
+              <div class="stat-label">insurers with API access</div>
+            </div>
+          </div>
+          <p class="fs-18 text-white text-italic mb-0">Every trip is a driving test. Nobody's using that data.</p>
+        </div>
+        <aside class="notes">
+          Start here. Let the numbers land. Pause after '0 insurers with API access.' Then say: Today I'm going to change that.
+        </aside>
+      </section>
+
+      <!-- SLIDE 2 — The Problem -->
+      <section>
+        <h2 class="fs-32 mb-24">Insurance pricing is broken for rideshare drivers</h2>
+        <div class="cols-3 mb-24">
+          <div class="card">
+            <div class="card-icon">👤</div>
+            <h3 class="text-white mb-8" style="font-size:0.9em;">Carlos</h3>
+            <p style="font-size:0.6em;">Drives 10hrs/day.<br>Perfect safety record.<br>Pays the same insurance<br>as a reckless driver.</p>
+            <div class="mt-16"><span class="badge badge-red">Unfair pricing</span></div>
+          </div>
+          <div class="card">
+            <div class="card-icon">🏢</div>
+            <h3 class="text-white mb-8" style="font-size:0.9em;">Progressive</h3>
+            <p style="font-size:0.6em;">$500M/year on telematics hardware. Data only covers personal commutes — not professional driving hours.</p>
+            <div class="mt-16"><span class="badge badge-amber">Incomplete data</span></div>
+          </div>
+          <div class="card">
+            <div class="card-icon">🚗</div>
+            <h3 class="text-white mb-8" style="font-size:0.9em;">Uber</h3>
+            <p style="font-size:0.6em;">Best driving data in the world. 8-12hrs/day per driver, processed by CMT. No B2B interface for it.</p>
+            <div class="mt-16"><span class="badge badge-blue">Untapped asset</span></div>
+          </div>
+        </div>
+        <p class="text-center fs-20 text-white mb-0">Three parties. Three problems. One API.</p>
+        <aside class="notes">
+          This is the gap I saw at SRM Concrete. 700 plants sitting on environmental data nobody could access. Same pattern here.
+        </aside>
+      </section>
+
+      <!-- SLIDE 3 — The Solution -->
+      <section>
+        <h2 class="fs-36 text-center mb-8">Uber Driver Telematics API</h2>
+        <p class="text-center text-gray mb-24" style="font-size:0.65em;">A consent-based API that gives insurance companies programmatic access to Uber's driving behavior data</p>
+        <div class="flow-row">
+          <div class="card flow-box">
+            <div class="flow-box-title">UBER</div>
+            <div class="flow-box-detail">CMT processes trips<br>Safety scores calculated<br>Data stored securely</div>
+          </div>
+          <div class="flow-arrow">
+            <span>→</span>
+            <span class="flow-arrow-label">OAuth 2.0</span>
+          </div>
+          <div class="card flow-box flow-box-lg card-highlight">
+            <div class="flow-box-title">TELEMATICS API</div>
+            <div class="mt-8"><span class="badge badge-green">v1</span></div>
+            <div class="flow-box-detail">/score &nbsp;/events<br>/summary &nbsp;/fleet<br>webhooks</div>
+          </div>
+          <div class="flow-arrow">
+            <span>→</span>
+            <span class="flow-arrow-label">JSON</span>
+          </div>
+          <div class="card flow-box">
+            <div class="flow-box-title">INSURER</div>
+            <div class="flow-box-detail">Risk models<br>Pricing engine<br>UBI products</div>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span class="badge badge-green">✅ Driver consents</span>
+          <span class="badge badge-green">✅ CCPA &amp; GDPR compliant</span>
+        </div>
+        <p class="quote-box mt-24 mb-0">"Uber doesn't become an insurer. Uber becomes the data layer."</p>
+        <aside class="notes">
+          Think Equifax for driving behavior. Equifax doesn't give loans. It provides data that lenders use. Same model — different data type.
+        </aside>
+      </section>
+
+      <!-- SLIDE 4 — Why Uber -->
+      <section>
+        <h2 class="mb-16">Why Uber's data is uniquely valuable</h2>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="col-uber">Uber Telematics</th>
+              <th>CMT Direct</th>
+              <th>Google</th>
+              <th>Progressive Snapshot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hours/day</td>
+              <td class="col-uber">8-12 hrs ✅</td>
+              <td>Varies</td>
+              <td>Passive</td>
+              <td>1-2 hrs</td>
+            </tr>
+            <tr>
+              <td>Driver verified</td>
+              <td class="col-uber">✅ Background checked</td>
+              <td>❌</td>
+              <td>❌</td>
+              <td>✅ Their customers only</td>
+            </tr>
+            <tr>
+              <td>Volume</td>
+              <td class="col-uber">5M+ drivers</td>
+              <td>Limited</td>
+              <td>Broad</td>
+              <td>Internal only</td>
+            </tr>
+            <tr>
+              <td>API available</td>
+              <td class="col-uber">✅ This API</td>
+              <td>Limited</td>
+              <td>❌</td>
+              <td>❌</td>
+            </tr>
+            <tr>
+              <td>Identity linked</td>
+              <td class="col-uber">✅ driver_id</td>
+              <td>❌ Anonymous</td>
+              <td>❌</td>
+              <td>✅ Internal only</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="insight-box">
+          CMT processes the data. Google tracks location. Only Uber connects verified driver identity to professional driving behavior at scale.
+        </div>
+        <aside class="notes">
+          CMT could go direct to insurers — but they can't say 'this is driver_abc123's score' because they don't know who driver_abc123 is. Uber is the only party that can make that connection.
+        </aside>
+      </section>
+
+      <!-- SLIDE 5 — How It Works -->
+      <section>
+        <h2 class="mb-24">The integration flow — four steps</h2>
+        <div class="cols-4">
+          <div class="card">
+            <div class="step-number">01</div>
+            <div class="step-card-title">Partner registers</div>
+            <div class="step-card-body">Apply at developer.uber.com<br>Sign Data Partnership Agreement<br>Receive client_id + client_secret<br>Approval: 5-7 business days</div>
+            <div class="code-block">POST /oauth/v2/token
+→ Bearer token</div>
+          </div>
+          <div class="card">
+            <div class="step-number">02</div>
+            <div class="step-card-title">Driver opts in</div>
+            <div class="step-card-body">Partner requests consent via API<br>Driver receives in-app notification<br>Driver accepts or declines<br>No consent = no data. Always.</div>
+            <div class="code-block">POST /consent
+→ consent_id</div>
+          </div>
+          <div class="card">
+            <div class="step-number">03</div>
+            <div class="step-card-title">Partner queries</div>
+            <div class="step-card-body">Call /summary with driver_id<br>Returns score, grade, events<br>Response time &lt; 200ms<br>Rate limit: 1,000 req/min</div>
+            <div class="code-block">GET /summary/{id}
+→ score: 82, grade: A</div>
+          </div>
+          <div class="card">
+            <div class="step-number">04</div>
+            <div class="step-card-title">Partner prices</div>
+            <div class="step-card-body">Feed data into own model<br>Calculate discount or surcharge<br>Uber never sees pricing logic<br>Partner owns the decision</div>
+            <div class="code-block">score >= 80
+→ offer 15% discount</div>
+          </div>
+        </div>
+        <aside class="notes">
+          Clean separation of responsibilities. Uber owns the data. Insurer owns the pricing decision. Neither party needs to trust the other's core business.
+        </aside>
+      </section>
+
+      <!-- SLIDE 6 — Auth + Consent -->
+      <section>
+        <h2 class="mb-24">Security &amp; Privacy by design</h2>
+        <div class="cols-2">
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.85em;">OAuth 2.0</h3>
+            <div class="code-block code-block-light mb-8">curl -X POST /oauth/v2/token \
+  -F "client_id=$ID" \
+  -F "client_secret=$SECRET" \
+  -F "grant_type=client_credentials"</div>
+            <div class="code-block code-block-light mb-16">{
+  "access_token": "KA.eyJ...",
+  "expires_in": 2592000,
+  "scope": "telematics.read"
+}</div>
+            <p style="font-size:0.55em;">• Token scoped to partner — Progressive cannot access Root's drivers</p>
+            <p style="font-size:0.55em;">• Expires in 30 days — cache and reuse until expiration</p>
+          </div>
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.85em;">Driver consent</h3>
+            <div class="card card-sm consent-step">Step 1: Partner calls POST /consent</div>
+            <div class="card card-sm consent-step">Step 2: Driver gets in-app notification</div>
+            <div class="card card-sm consent-step">Step 3: Driver sees: what, who, how long</div>
+            <div class="card card-sm consent-step">Step 4: Driver accepts or declines</div>
+            <div class="status-badges">
+              <span class="badge badge-green">active — data flows</span>
+              <span class="badge badge-amber">pending — waiting for driver</span>
+              <span class="badge badge-red">revoked — 403 on all calls</span>
+            </div>
+            <div class="amber-box">Driver can revoke anytime. Webhook fires immediately. API returns 403 from that moment.</div>
+          </div>
+        </div>
+        <div class="green-box mt-24">CCPA and GDPR compliant by design. No consent = no data. Always.</div>
+        <aside class="notes">
+          Two things for Aashish here. One — token is partner-scoped. Even if Progressive knew a driver_id, they can't query it without consent to them specifically. Two — consent is not a buried checkbox. Driver sees exactly what they're sharing.
+        </aside>
+      </section>
+
+      <!-- SLIDE 7 — Core Endpoints -->
+      <section>
+        <h2 class="mb-24">Six endpoints. Complete integration.</h2>
+        <div class="cols-3">
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.8em;">Driver Data</h3>
+            <div class="card endpoint-card card-sm">
+              <span class="badge badge-green">GET</span>
+              <div class="endpoint-path">/drivers/{id}/score</div>
+              <div class="endpoint-desc">Safety score 0-100<br>Grade A+ through D<br>5-category breakdown<br>Percentile vs all drivers</div>
+            </div>
+            <div class="card endpoint-card card-sm">
+              <span class="badge badge-green">GET</span>
+              <div class="endpoint-path">/drivers/{id}/summary</div>
+              <div class="endpoint-desc">Score + events in one call<br>Reduces API usage 50%<br>Includes consent status<br>Best for underwriting</div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.8em;">Fleet Management</h3>
+            <div class="card endpoint-card card-sm">
+              <span class="badge badge-green">GET</span>
+              <div class="endpoint-path">/fleet</div>
+              <div class="endpoint-desc">Portfolio overview<br>Filter by city, grade, score<br>Cursor-based pagination<br>Up to 500 drivers/page</div>
+            </div>
+            <div class="card endpoint-card card-sm">
+              <span class="badge badge-blue">POST</span>
+              <div class="endpoint-path">/fleet/bulk</div>
+              <div class="endpoint-desc">Full profiles for 100 drivers<br>One API call<br>Partial success supported<br>Failed drivers in errors array</div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.8em;">Real-time</h3>
+            <div class="card endpoint-card card-sm">
+              <span class="badge badge-blue">POST</span>
+              <div class="endpoint-path">/consent</div>
+              <div class="endpoint-desc">Request driver opt-in<br>Uber sends in-app notification<br>Returns consent_id<br>Subscribe to webhook for response</div>
+            </div>
+            <div class="card endpoint-card card-sm">
+              <span class="badge badge-blue">POST</span>
+              <div class="endpoint-path">/subscribe</div>
+              <div class="endpoint-desc">Real-time score changes<br>Consent revocation alerts<br>Threshold-based triggers<br>3 retries with backoff</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat-badges">
+          <span class="stat-badge">&lt; 200ms avg latency</span>
+          <span class="stat-badge">99.9% uptime SLA</span>
+          <span class="stat-badge">1,000 req/min rate limit</span>
+        </div>
+        <aside class="notes">
+          Six endpoints covers three use cases: individual risk assessment, portfolio management, and real-time monitoring. /summary is the most important — it cuts API usage in half.
+        </aside>
+      </section>
+
+      <!-- SLIDE 7B — What You Need -->
+      <section>
+        <h2 class="mb-24">What does an insurer need to integrate?</h2>
+        <div class="cols-3 mb-24">
+          <div>
+            <p class="text-small-caps mb-16">To get access</p>
+            <ol class="numbered-list">
+              <li>Apply at developer.uber.com</li>
+              <li>Sign Data Partnership Agreement</li>
+              <li>Active insurance license</li>
+              <li>CCPA/GDPR certification</li>
+              <li>Approval: 5-7 business days</li>
+            </ol>
+          </div>
+          <div>
+            <p class="text-small-caps mb-16">To authenticate</p>
+            <div class="code-block code-block-light">// Get token
+POST /oauth/v2/token
+client_id + client_secret
+grant_type: client_credentials
+
+// Use token
+GET /drivers/{id}/score
+Authorization: Bearer {token}</div>
+            <p class="text-green mt-8" style="font-size:0.55em;">Token valid 30 days — Cache and reuse</p>
+          </div>
+          <div>
+            <p class="text-small-caps mb-16">To query data</p>
+            <div class="flow-steps mb-16">
+              1. Request driver consent →<br>
+              2. Driver accepts in app →<br>
+              3. Call /summary →<br>
+              4. Feed into pricing model
+            </div>
+            <div class="code-block code-block-light">GET /drivers/driver_abc/summary
+→ score: 82
+→ grade: "A"
+→ events: {...}</div>
+          </div>
+        </div>
+        <div class="stat-badges">
+          <span class="stat-badge">5-7 days — Partner approval</span>
+          <span class="stat-badge">30 seconds — Get OAuth token</span>
+          <span class="stat-badge">&lt; 200ms — Query driver score</span>
+        </div>
+        <aside class="notes">
+          From zero to first API call — the only blocker is the approval process. Once approved, technical integration takes hours, not weeks.
+        </aside>
+      </section>
+
+      <!-- SLIDE 8 — Webhooks + Monitoring -->
+      <section>
+        <h2 class="mb-24">Don't wait for partners to tell you something is wrong</h2>
+        <div class="cols-2">
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.85em;">Push, not poll</h3>
+            <div class="compare-boxes">
+              <div class="compare-box compare-box-red">
+                <strong>Without webhooks</strong><br>
+                1,000 drivers × 24 polls/day = 24,000 wasted API calls<br>
+                Up to 1 hour detection lag
+              </div>
+              <div class="compare-box compare-box-green">
+                <strong>With webhooks</strong><br>
+                0 polling calls<br>
+                Instant notification<br>
+                Score changes trigger pricing update
+              </div>
+            </div>
+            <div class="pill-row">
+              <span class="badge badge-white">score_change</span>
+              <span class="badge badge-red">consent_revoked</span>
+              <span class="badge badge-amber">consent_expired</span>
+              <span class="badge badge-gray">driver_inactive</span>
+            </div>
+            <div class="code-block code-block-light">{
+  "event": "score_change",
+  "driver_id": "driver_abc",
+  "previous_score": 82,
+  "new_score": 71,
+  "change": -11
+}</div>
+          </div>
+          <div>
+            <h3 class="text-white mb-16" style="font-size:0.85em;">Alert system</h3>
+            <div class="alert-box alert-red">
+              <strong>🔴 CRITICAL</strong><br>
+              Error rate &gt; 5% in 5 min<br>
+              Progressive Insurance — 42 errors<br>
+              <span class="text-muted" style="font-size:0.9em;">Auto-notify ops team</span>
+            </div>
+            <div class="alert-box alert-amber">
+              <strong>🟡 WARNING</strong><br>
+              Rate limit approaching 80%<br>
+              Root Insurance — 8,420/10,000<br>
+              <span class="text-muted" style="font-size:0.9em;">Proactive partner outreach</span>
+            </div>
+            <div class="alert-box alert-amber">
+              <strong>🟡 WARNING</strong><br>
+              Latency elevated — 1,847ms avg<br>
+              Possible CMT pipeline issue<br>
+              <span class="text-muted" style="font-size:0.9em;">Engineering alert</span>
+            </div>
+            <div class="alert-box alert-gray">
+              <strong>⚪ INFO</strong><br>
+              New partner first API call<br>
+              Allstate Insurance connected<br>
+              <span class="text-muted" style="font-size:0.9em;">BD team notified</span>
+            </div>
+          </div>
+        </div>
+        <div class="card card-white-border mt-16" style="text-align:center; font-size:0.6em;">
+          A PSE's job is not to fix problems. It's to prevent them.
+        </div>
+        <aside class="notes">
+          Sandra — this one is for you. In Mapistry, the hardest problems were the ones nobody noticed until a compliance deadline was missed. This monitoring means we reach out to Progressive before they call us.
+        </aside>
+      </section>
+
+      <!-- SLIDE 9 — Architecture -->
+      <section>
+        <h2 class="text-center mb-24">Architecture overview</h2>
+        <div class="arch-stack">
+          <div class="card arch-box card-blue-border">
+            <div class="arch-title">INSURANCE PARTNER SYSTEMS</div>
+            <div class="arch-items">
+              <span>Underwriting engine</span> → <span>Pricing model</span> → <span>Policy database</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↓ <span style="color:var(--text-muted);">OAuth 2.0 Bearer token</span></div>
+          <div class="card arch-box card-highlight">
+            <div class="arch-title">UBER TELEMATICS API &nbsp;<span class="badge badge-green">v1</span></div>
+            <div class="arch-items mb-8">
+              /consent &nbsp;/score &nbsp;/events &nbsp;/summary &nbsp;/fleet &nbsp;/subscribe
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-gray">Rate limit: 1,000 req/min</span>
+              <span class="badge badge-gray">Auth: partner-scoped tokens</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↓ <span style="color:var(--text-muted);">Internal only</span></div>
+          <div class="card arch-box card-green-border">
+            <div class="arch-title">UBER INTERNAL</div>
+            <div class="arch-items">
+              <span>CMT Pipeline</span> → <span>Score DB</span> → <span>Consent Store</span> → <span>Alert System</span>
+            </div>
+          </div>
+          <div class="arch-notes">
+            <div class="card arch-note card-sm">
+              <div class="arch-note-title">Separation</div>
+              Partner never touches Uber's internal systems
+            </div>
+            <div class="card arch-note card-sm">
+              <div class="arch-note-title">Scalability</div>
+              Same pattern as Uber Ads + Eats APIs
+            </div>
+            <div class="card arch-note card-sm">
+              <div class="arch-note-title">Reliability</div>
+              Webhook retry: 3x backoff<br>Scores update once/day
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          Three clean layers. Aashish — same architectural pattern as Uber Ads API and Eats API. We're not building something new — we're applying a proven pattern to a new data type.
+        </aside>
+      </section>
+
+      <!-- SLIDE 10 — Business Case -->
+      <section>
+        <h2 class="mb-24">A $62B market Uber isn't in yet</h2>
+        <div class="cols-3">
+          <div>
+            <p class="text-small-caps mb-16">The market</p>
+            <div class="big-stat">$62.6B</div>
+            <p style="font-size:0.6em;">UBI market today</p>
+            <div class="growth-stat">↑ $567B by 2035</div>
+            <p style="font-size:0.55em;">24.8% CAGR</p>
+            <div class="divider-h"></div>
+            <div class="small-stats">
+              21M policyholders in USA already on UBI<br>
+              Lyft launched sustainability dashboard<br>
+              SEC Scope 3 reporting now required
+            </div>
+          </div>
+          <div>
+            <p class="text-small-caps mb-16">Revenue model</p>
+            <table class="pricing-table">
+              <thead><tr><th>Tier</th><th>Drivers</th><th>Price/mo</th></tr></thead>
+              <tbody>
+                <tr><td>Starter</td><td>1-100</td><td>$5.00</td></tr>
+                <tr><td>Growth</td><td>101-1000</td><td>$4.00</td></tr>
+                <tr><td>Enterprise</td><td>1000+</td><td>$3.00</td></tr>
+              </tbody>
+            </table>
+            <div class="divider-h"></div>
+            <div class="calc-box">
+              <strong>AT SCALE</strong><br>
+              5M drivers × 20% opt-in = 1M drivers<br>
+              × $4.00/month = <strong>$48M ARR</strong><br>
+              Zero marginal cost
+            </div>
+          </div>
+          <div>
+            <p class="text-small-caps mb-16">Why now</p>
+            <ul class="timeline-dots">
+              <li>Lyft has dashboard — Uber needs API response — First mover advantage</li>
+              <li>SEC Climate Rule 2024 — Scope 3 = rideshare data — Compliance driver</li>
+              <li>UBI growing 24.8%/yr — Market timing is right — Partners are ready</li>
+              <li>Driver retention — Insurance discount = loyalty — Reduces churn cost</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          Gauri — three reasons this is the right moment. Lyft is moving. Regulations are forcing it. And the market is growing faster than almost any segment Uber is currently in.
+        </aside>
+      </section>
+
+      <!-- SLIDE 10B — Strategic Fit — Partner -->
+      <section>
+        <h2 class="mb-24">How Progressive builds a business on this API</h2>
+        <div class="timeline-h">
+          <div class="timeline-phase">
+            <div class="timeline-dot"></div>
+            <div class="timeline-phase-title">Month 1-2</div>
+            <div class="timeline-phase-body"><strong>Technical Integration</strong><br>IT integrates API<br>Data Science builds model<br>Legal reviews CCPA terms</div>
+          </div>
+          <div class="timeline-phase">
+            <div class="timeline-dot"></div>
+            <div class="timeline-phase-title">Month 3</div>
+            <div class="timeline-phase-body"><strong>Pilot</strong><br>1,000 drivers opt-in<br>Validate score vs claims<br>Refine pricing model</div>
+          </div>
+          <div class="timeline-phase">
+            <div class="timeline-dot"></div>
+            <div class="timeline-phase-title">Month 4-6</div>
+            <div class="timeline-phase-body"><strong>Launch</strong><br>UberSafe Discount program<br>Uber drivers get 15-25% off<br>Driver retention improves</div>
+          </div>
+          <div class="timeline-phase">
+            <div class="timeline-dot"></div>
+            <div class="timeline-phase-title">Month 6+</div>
+            <div class="timeline-phase-body"><strong>Scale</strong><br>All Uber drivers eligible<br>Competitive moat established<br>Competitors can't replicate</div>
+          </div>
+        </div>
+        <div class="fit-boxes">
+          <div class="card card-green-border">
+            <div class="fit-box-title">What Progressive gets</div>
+            <ul>
+              <li>Better risk assessment</li>
+              <li>Lower claims ratio</li>
+              <li>Competitive differentiation</li>
+              <li>Driver loyalty program</li>
+              <li>No telematics hardware cost</li>
+            </ul>
+          </div>
+          <div class="card card-highlight">
+            <div class="fit-box-title">What Uber gets</div>
+            <ul>
+              <li>$48M+ ARR potential</li>
+              <li>Stronger driver retention</li>
+              <li>Partner ecosystem</li>
+              <li>Data moat vs Lyft</li>
+              <li>Platform expansion</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          Progressive doesn't just buy data. They build a product differentiation that competitors can't replicate without Uber's partnership.
+        </aside>
+      </section>
+
+      <!-- SLIDE 10C — Strategic Fit — Uber -->
+      <section>
+        <h2 class="text-center mb-8">Why this fits Uber's platform strategy</h2>
+        <p class="text-center text-gray mb-16" style="font-size:0.65em;">From a rides company to a platform company</p>
+        <div class="platform-cols">
+          <div class="platform-col">
+            <div class="card platform-card">
+              <div class="platform-name">Rides</div>
+              <div class="platform-desc">Movement data</div>
+            </div>
+          </div>
+          <div class="platform-col">
+            <div class="card platform-card">
+              <div class="platform-name">Eats</div>
+              <div class="platform-desc">Delivery data</div>
+            </div>
+          </div>
+          <div class="platform-col">
+            <div class="card platform-card">
+              <div class="platform-name">Advertising</div>
+              <div class="platform-desc">Behavioral data</div>
+            </div>
+          </div>
+          <div class="platform-col">
+            <div class="card platform-card card-highlight">
+              <div class="platform-name">Telematics</div>
+              <span class="badge badge-green">NEW</span>
+              <div class="platform-desc">Driving behavior data</div>
+            </div>
+          </div>
+        </div>
+        <div class="pillar-cards">
+          <div class="card card-blue-border">
+            <div class="pillar-title">Platform expansion</div>
+            <div class="pillar-body">Eats API → restaurants<br>Ads API → advertisers<br>Telematics API → insurers<br><br>Same pattern. New vertical. Each partner deepens Uber's moat.</div>
+          </div>
+          <div class="card card-green-border">
+            <div class="pillar-title">Driver retention</div>
+            <div class="pillar-body">Uber's biggest cost = driver acquisition<br><br>Drivers with insurance discounts are more loyal to Uber<br><br>This API makes Uber more valuable to drivers — not just passengers.</div>
+          </div>
+          <div class="card card-amber-border">
+            <div class="pillar-title">Data monetization</div>
+            <div class="pillar-body">Uber already sells aggregate mobility data to cities<br><br>Telematics = next layer<br>Individual behavior + consent<br>Recurring B2B revenue<br>Zero marginal cost</div>
+          </div>
+        </div>
+        <div class="card card-white-border quote-box mt-16">
+          "Lyft launched a dashboard. That's a feature. This is an API — it's infrastructure. Partners build on infrastructure. They don't leave platforms they've built on."
+        </div>
+        <aside class="notes">
+          Three levels — platform, driver, data. This isn't a one-off feature request. It fits exactly where Uber is going as a company.
+        </aside>
+      </section>
+
+      <!-- SLIDE 11 — Live Demo -->
+      <section>
+        <h2 class="text-center mb-8">Built and deployed</h2>
+        <p class="text-center text-gray mb-24" style="font-size:0.75em;">uber-fake-api.vercel.app/telematics</p>
+        <div class="check-list">
+          <div class="check-item">
+            <span class="check-icon">✅</span>
+            <div>
+              <div class="check-title">Full API documentation</div>
+              <div class="check-desc">Same design as developer.uber.com</div>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-icon">✅</span>
+            <div>
+              <div class="check-title">Uber Internal Portal</div>
+              <div class="check-desc">Partner management + proactive alerts</div>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-icon">✅</span>
+            <div>
+              <div class="check-title">Insurance Partner Portal</div>
+              <div class="check-desc">Risk assessment + discount calculator</div>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-icon">✅</span>
+            <div>
+              <div class="check-title">Sandbox + Integration Pipeline</div>
+              <div class="check-desc">Generate scenarios, trigger alerts, see the full loop in real time</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-flow">
+          <div class="demo-step">
+            <strong>Sandbox</strong>
+            <div class="demo-step-label">Generate data</div>
+          </div>
+          <span class="demo-arrow">→</span>
+          <div class="demo-step">
+            <strong>Uber Portal</strong>
+            <div class="demo-step-label">See alerts</div>
+          </div>
+          <span class="demo-arrow">→</span>
+          <div class="demo-step">
+            <strong>Insurer Portal</strong>
+            <div class="demo-step-label">Run assessment</div>
+          </div>
+        </div>
+        <p class="text-center text-muted mb-0" style="font-size:0.5em;">Built with: Next.js + Vercel + Supabase + Node.js</p>
+        <aside class="notes">
+          I didn't just design this — I built it. Let me show you the full loop. Start in Sandbox — generate score degradation. Switch to Uber Portal — watch the alert fire. Switch to Insurer Portal — run risk assessment. Back to Uber Portal — see the API call in logs. Full loop in about 3 minutes.
+        </aside>
+      </section>
+
+      <!-- SLIDE 12 — Summary + Q&A -->
+      <section>
+        <h2 class="mb-24">The Uber Driver Telematics API</h2>
+        <div class="cols-3 summary-cols mb-24">
+          <div>
+            <p class="text-small-caps card-title">The problem</p>
+            <ul>
+              <li>Insurers price rideshare drivers with incomplete data</li>
+              <li>Uber has the best driving data in the world — untapped</li>
+              <li>No B2B interface exists today</li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-small-caps card-title">The solution</p>
+            <ul>
+              <li>Consent-based API — privacy by design</li>
+              <li>Six endpoints covering individual + portfolio + real-time</li>
+              <li>Same architecture as Uber Ads and Eats APIs</li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-small-caps card-title">The opportunity</p>
+            <ul>
+              <li>$62B UBI market growing 24.8%/yr</li>
+              <li>$48M+ ARR potential at scale</li>
+              <li>Lyft has a dashboard — Uber needs an API</li>
+            </ul>
+          </div>
+        </div>
+        <div class="divider-line" style="margin:16px auto;"></div>
+        <div class="card story-card">
+          <strong class="text-white">I've done this before.</strong><br><br>
+          At SRM Concrete I connected 700 industrial plants to an environmental compliance API at national scale. I managed the technical integration, C-level alignment, and go-live for every single site.<br><br>
+          The pattern is identical — complex data, multiple stakeholders, consent requirements, B2B integration at scale.<br><br>
+          <strong class="text-white">This is that. For Uber.</strong>
+        </div>
+        <p class="questions-text text-center mb-0">Questions?</p>
+        <aside class="notes">
+          Land on 'This is that. For Uber.' Pause. Let it sit. Then open Q&A.
+        </aside>
+      </section>
+
+      <!-- Hidden PDF export instructions (print only) -->
+      <section class="print-only-slide">
+        <h2>How to export this presentation as PDF</h2>
+        <ol style="font-size:0.7em; line-height:2;">
+          <li>Add <code>?print-pdf</code> to the URL<br>Example: yoursite.github.io/presentation?print-pdf</li>
+          <li>Open browser Print dialog<br>Chrome: Cmd+P (Mac) or Ctrl+P (Windows)</li>
+          <li>Set these options:<br>
+            Destination: Save as PDF<br>
+            Layout: Landscape<br>
+            Margins: None<br>
+            Background graphics: ✅ Enabled</li>
+          <li>Click Save</li>
+        </ol>
+        <p style="font-size:0.6em; margin-top:24px;">Note: For best results use Chrome or Edge</p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script>
+    // Theme toggle
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(theme) {
+      html.setAttribute('data-theme', theme);
+      localStorage.setItem('uber-presentation-theme', theme);
+
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'Bright mode';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'Dark mode';
+      }
+    }
+
+    const savedTheme = localStorage.getItem('uber-presentation-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', function() {
+      const current = html.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'bright' : 'dark');
+    });
+
+    // PDF export
+    document.getElementById('exportBtn').addEventListener('click', function() {
+      var url = window.location.href.split('?')[0];
+      window.open(url + '?print-pdf', '_blank');
+    });
+
+    // Initialize Reveal.js
+    var isPrintPdf = window.location.search.match(/print-pdf/gi);
+
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      progress: true,
+      transition: isPrintPdf ? 'none' : 'fade',
+      transitionSpeed: 'fast',
+      controls: true,
+      controlsTutorial: false,
+      keyboard: true,
+      overview: true,
+      center: true,
+      touch: true,
+      pdfSeparateFragments: false,
+      plugins: []
+    });
+
+    if (isPrintPdf) {
+      document.querySelector('.export-btn').style.display = 'none';
+      document.querySelector('.theme-toggle').style.display = 'none';
+      document.querySelector('.keyboard-hint').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
