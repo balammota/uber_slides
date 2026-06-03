@@ -948,6 +948,66 @@
       color: var(--uber-green);
     }
 
+    .export-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .export-menu {
+      position: fixed;
+      bottom: 56px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .export-menu-link {
+      background: transparent;
+      border: none;
+      color: var(--hint-color);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .export-menu-link:hover { color: var(--uber-blue); }
+
+    .export-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--uber-white);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .export-overlay.active { display: flex; }
+
+    .export-overlay-spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: var(--uber-green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .export-overlay-title { font-size: 18px; font-weight: 600; }
+    .export-overlay-progress { font-size: 14px; color: var(--uber-gray-200); }
+
     .theme-toggle {
       position: fixed;
       bottom: 20px;
@@ -1006,6 +1066,7 @@
       }
       .keyboard-hint { display: none; }
       .export-btn, .theme-toggle { font-size: 11px; padding: 8px 12px; }
+      .export-menu { bottom: 50px; right: 12px; }
     }
 
     /* ── Print / PDF ── */
@@ -1018,7 +1079,7 @@
       .card { border: 1px solid #ccc !important; background: #f9f9f9 !important; }
       .badge-green { background: #d1fae5 !important; color: #065f46 !important; }
       .badge-red { background: #fee2e2 !important; color: #991b1b !important; }
-      .export-btn, .theme-toggle, .keyboard-hint { display: none !important; }
+      .export-menu, .theme-toggle, .keyboard-hint, .export-overlay { display: none !important; }
       .print-only-slide { display: block !important; }
     }
   </style>
@@ -1030,12 +1091,24 @@
     <span id="themeLabel">Bright mode</span>
   </button>
 
-  <button class="export-btn" id="exportBtn"
-    title="Opens print view — use browser Print → Save as PDF">
-    Export PDF
-  </button>
+  <div class="export-menu">
+    <button class="export-btn" id="exportBtn"
+      title="Descarga el PDF directamente — puede tardar unos segundos">
+      Export PDF
+    </button>
+    <button class="export-menu-link" id="exportPrintLink"
+      title="Abre vista de impresión — mejor calidad de texto (Cmd+P → Save as PDF)">
+      Print view (best quality) →
+    </button>
+  </div>
 
-  <div class="keyboard-hint">← → navigate &nbsp;|&nbsp; F fullscreen &nbsp;|&nbsp; O overview &nbsp;|&nbsp; S speaker notes</div>
+  <div class="export-overlay" id="exportOverlay">
+    <div class="export-overlay-spinner"></div>
+    <div class="export-overlay-title">Generando PDF…</div>
+    <div class="export-overlay-progress" id="exportProgress">Slide 1 de 16</div>
+  </div>
+
+  <div class="keyboard-hint">← → navigate &nbsp;|&nbsp; F fullscreen &nbsp;|&nbsp; Esc exit fullscreen &nbsp;|&nbsp; O overview &nbsp;|&nbsp; S speaker notes</div>
 
   <div class="reveal">
     <div class="slides">
@@ -1790,8 +1863,105 @@ Authorization: Bearer {token}</div>
       applyTheme(current === 'dark' ? 'bright' : 'dark');
     });
 
-    // PDF export
-    document.getElementById('exportBtn').addEventListener('click', function() {
+    // PDF export — direct download + print fallback
+    function loadScript(src) {
+      return new Promise(function(resolve, reject) {
+        if (document.querySelector('script[src="' + src + '"]')) {
+          resolve();
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = function() { reject(new Error('Failed to load ' + src)); };
+        document.body.appendChild(s);
+      });
+    }
+
+    function getSlideSections() {
+      return Array.prototype.slice.call(
+        document.querySelectorAll('.reveal .slides > section:not(.print-only-slide)')
+      );
+    }
+
+    function setExportUIVisible(visible) {
+      var selectors = [
+        '.export-menu',
+        '.theme-toggle',
+        '.keyboard-hint',
+        '.reveal .controls',
+        '.reveal .progress',
+        '.reveal .slide-number'
+      ];
+      selectors.forEach(function(sel) {
+        var el = document.querySelector(sel);
+        if (el) el.style.visibility = visible ? '' : 'hidden';
+      });
+    }
+
+    async function downloadPresentationPDF() {
+      var btn = document.getElementById('exportBtn');
+      var overlay = document.getElementById('exportOverlay');
+      var progress = document.getElementById('exportProgress');
+      var slides = getSlideSections();
+      var savedIndices = Reveal.getIndices();
+      var originalTransition = Reveal.getConfig().transition;
+
+      btn.disabled = true;
+      overlay.classList.add('active');
+
+      try {
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+
+        Reveal.configure({ transition: 'none' });
+        setExportUIVisible(false);
+
+        var jsPDF = window.jspdf.jsPDF;
+        var pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+        var pageW = pdf.internal.pageSize.getWidth();
+        var pageH = pdf.internal.pageSize.getHeight();
+        var bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-slide').trim() || '#0a0a0a';
+
+        for (var i = 0; i < slides.length; i++) {
+          progress.textContent = 'Slide ' + (i + 1) + ' de ' + slides.length;
+          Reveal.slide(i);
+          await new Promise(function(r) { setTimeout(r, 200); });
+
+          var canvas = await html2canvas(slides[i], {
+            scale: 2,
+            backgroundColor: bgColor,
+            logging: false,
+            useCORS: true
+          });
+
+          var imgData = canvas.toDataURL('image/jpeg', 0.92);
+          var ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+          var w = canvas.width * ratio;
+          var h = canvas.height * ratio;
+          var x = (pageW - w) / 2;
+          var y = (pageH - h) / 2;
+
+          if (i > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', x, y, w, h);
+        }
+
+        pdf.save('Uber-Driver-Telematics-API.pdf');
+      } catch (err) {
+        alert('No se pudo generar el PDF automáticamente. Usa "Print view (best quality)" como alternativa.');
+        console.error(err);
+      } finally {
+        Reveal.configure({ transition: originalTransition });
+        Reveal.slide(savedIndices.h, savedIndices.v, savedIndices.f);
+        setExportUIVisible(true);
+        overlay.classList.remove('active');
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', downloadPresentationPDF);
+
+    document.getElementById('exportPrintLink').addEventListener('click', function() {
       var url = window.location.href.split('?')[0];
       window.open(url + '?print-pdf', '_blank');
     });
@@ -1816,10 +1986,41 @@ Authorization: Bearer {token}</div>
     });
 
     if (isPrintPdf) {
-      document.querySelector('.export-btn').style.display = 'none';
+      document.querySelector('.export-menu').style.display = 'none';
       document.querySelector('.theme-toggle').style.display = 'none';
       document.querySelector('.keyboard-hint').style.display = 'none';
+      window.addEventListener('load', function() {
+        setTimeout(function() { window.print(); }, 600);
+      });
     }
+
+    // Fullscreen: Esc exits, F toggles
+    function isFullscreen() {
+      return !!(document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement);
+    }
+
+    function exitFullscreen() {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && isFullscreen()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exitFullscreen();
+      }
+    }, true);
   </script>
 </body>
 </html>
