@@ -17,6 +17,8 @@
   -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
   <title>Uber Driver Telematics API — Interview Presentation</title>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
@@ -927,10 +929,6 @@
 
     /* ── Fixed UI elements ── */
     .export-btn {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 100;
       background: var(--btn-bg);
       color: var(--btn-text);
       border: 1px solid var(--btn-border);
@@ -955,13 +953,17 @@
 
     .export-menu {
       position: fixed;
-      bottom: 56px;
+      bottom: 20px;
       right: 20px;
       z-index: 100;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 6px;
+    }
+
+    .export-menu .export-btn {
+      position: static;
     }
 
     .export-menu-link {
@@ -1011,7 +1013,7 @@
     .theme-toggle {
       position: fixed;
       bottom: 20px;
-      right: 140px;
+      right: 200px;
       z-index: 100;
       background: var(--btn-bg);
       color: var(--btn-text);
@@ -1043,6 +1045,18 @@
       font-family: 'Inter', sans-serif;
       pointer-events: none;
       transition: color 0.3s ease;
+    }
+
+    .version-badge {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 100;
+      font-size: 10px;
+      color: var(--hint-color);
+      font-family: 'Inter', sans-serif;
+      pointer-events: none;
+      letter-spacing: 0.05em;
     }
 
     /* ── Hidden print-only slide ── */
@@ -1079,12 +1093,14 @@
       .card { border: 1px solid #ccc !important; background: #f9f9f9 !important; }
       .badge-green { background: #d1fae5 !important; color: #065f46 !important; }
       .badge-red { background: #fee2e2 !important; color: #991b1b !important; }
-      .export-menu, .theme-toggle, .keyboard-hint, .export-overlay { display: none !important; }
+      .export-menu, .theme-toggle, .keyboard-hint, .export-overlay, .version-badge { display: none !important; }
       .print-only-slide { display: block !important; }
     }
   </style>
 </head>
 <body>
+
+  <div class="version-badge">v2.1</div>
 
   <button class="theme-toggle" id="themeToggle" title="Switch between dark and bright mode">
     <span id="themeIcon">☀️</span>
@@ -1094,7 +1110,7 @@
   <div class="export-menu">
     <button class="export-btn" id="exportBtn"
       title="Descarga el PDF directamente — puede tardar unos segundos">
-      Export PDF
+      ⬇ Download PDF
     </button>
     <button class="export-menu-link" id="exportPrintLink"
       title="Abre vista de impresión — mejor calidad de texto (Cmd+P → Save as PDF)">
@@ -1835,7 +1851,37 @@ Authorization: Bearer {token}</div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
+    // Fullscreen: Esc exits BEFORE Reveal captures the key
+    function isFullscreen() {
+      return !!(document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement);
+    }
+
+    function exitFullscreen() {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && isFullscreen()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exitFullscreen();
+      }
+    }, true);
+
     // Theme toggle
     const html = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
@@ -1864,20 +1910,6 @@ Authorization: Bearer {token}</div>
     });
 
     // PDF export — direct download + print fallback
-    function loadScript(src) {
-      return new Promise(function(resolve, reject) {
-        if (document.querySelector('script[src="' + src + '"]')) {
-          resolve();
-          return;
-        }
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = function() { reject(new Error('Failed to load ' + src)); };
-        document.body.appendChild(s);
-      });
-    }
-
     function getSlideSections() {
       return Array.prototype.slice.call(
         document.querySelectorAll('.reveal .slides > section:not(.print-only-slide)')
@@ -1889,6 +1921,7 @@ Authorization: Bearer {token}</div>
         '.export-menu',
         '.theme-toggle',
         '.keyboard-hint',
+        '.version-badge',
         '.reveal .controls',
         '.reveal .progress',
         '.reveal .slide-number'
@@ -1899,6 +1932,26 @@ Authorization: Bearer {token}</div>
       });
     }
 
+    function waitForLibs() {
+      return new Promise(function(resolve, reject) {
+        if (window.html2canvas && window.jspdf) {
+          resolve();
+          return;
+        }
+        var attempts = 0;
+        var timer = setInterval(function() {
+          attempts++;
+          if (window.html2canvas && window.jspdf) {
+            clearInterval(timer);
+            resolve();
+          } else if (attempts > 50) {
+            clearInterval(timer);
+            reject(new Error('PDF libraries failed to load'));
+          }
+        }, 100);
+      });
+    }
+
     async function downloadPresentationPDF() {
       var btn = document.getElementById('exportBtn');
       var overlay = document.getElementById('exportOverlay');
@@ -1906,13 +1959,13 @@ Authorization: Bearer {token}</div>
       var slides = getSlideSections();
       var savedIndices = Reveal.getIndices();
       var originalTransition = Reveal.getConfig().transition;
+      var revealEl = document.querySelector('.reveal');
 
       btn.disabled = true;
       overlay.classList.add('active');
 
       try {
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        await waitForLibs();
 
         Reveal.configure({ transition: 'none' });
         setExportUIVisible(false);
@@ -1926,13 +1979,18 @@ Authorization: Bearer {token}</div>
         for (var i = 0; i < slides.length; i++) {
           progress.textContent = 'Slide ' + (i + 1) + ' de ' + slides.length;
           Reveal.slide(i);
-          await new Promise(function(r) { setTimeout(r, 200); });
+          await new Promise(function(r) { setTimeout(r, 350); });
 
-          var canvas = await html2canvas(slides[i], {
+          var canvas = await html2canvas(revealEl, {
             scale: 2,
             backgroundColor: bgColor,
             logging: false,
-            useCORS: true
+            useCORS: true,
+            allowTaint: true,
+            width: revealEl.offsetWidth,
+            height: revealEl.offsetHeight,
+            windowWidth: revealEl.offsetWidth,
+            windowHeight: revealEl.offsetHeight
           });
 
           var imgData = canvas.toDataURL('image/jpeg', 0.92);
@@ -1948,7 +2006,7 @@ Authorization: Bearer {token}</div>
 
         pdf.save('Uber-Driver-Telematics-API.pdf');
       } catch (err) {
-        alert('No se pudo generar el PDF automáticamente. Usa "Print view (best quality)" como alternativa.');
+        alert('No se pudo generar el PDF: ' + err.message + '\n\nUsa "Print view (best quality)" como alternativa.');
         console.error(err);
       } finally {
         Reveal.configure({ transition: originalTransition });
@@ -1989,38 +2047,11 @@ Authorization: Bearer {token}</div>
       document.querySelector('.export-menu').style.display = 'none';
       document.querySelector('.theme-toggle').style.display = 'none';
       document.querySelector('.keyboard-hint').style.display = 'none';
+      document.querySelector('.version-badge').style.display = 'none';
       window.addEventListener('load', function() {
-        setTimeout(function() { window.print(); }, 600);
+        setTimeout(function() { window.print(); }, 800);
       });
     }
-
-    // Fullscreen: Esc exits, F toggles
-    function isFullscreen() {
-      return !!(document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement);
-    }
-
-    function exitFullscreen() {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      } else if (document.mozCancelFullScreen) {
-        document.mozCancelFullScreen();
-      } else if (document.msExitFullscreen) {
-        document.msExitFullscreen();
-      }
-    }
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && isFullscreen()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        exitFullscreen();
-      }
-    }, true);
   </script>
 </body>
 </html>
